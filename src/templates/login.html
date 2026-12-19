@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{{ '비밀번호 변경' if mode == 'password' else '관리자 로그인' }} · 사고의 실험실</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body class="auth-page">
+  <header class="auth-header"><a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">IL</span><span>사고의 실험실<small>INSIGHT LAB · ACADEMY ERP</small></span></a></header>
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="auth-kicker">사고의 실험실 · 학원 관리</span>
+      <h1 id="auth-title">{{ '비밀번호 변경' if mode == 'password' else '관리자 로그인' }}</h1>
+      <p class="auth-description">{% if mode == 'password' %}{{ '처음 로그인하셨습니다. 사용할 비밀번호를 정해 주세요.' if g.user.must_change else '새 비밀번호로 계정을 안전하게 관리하세요.' }}{% else %}학원의 하루를 한곳에서 관리하세요.{% endif %}</p>
+      <form method="post" action="{{ url_for('password' if mode == 'password' else 'login') }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        {% if mode == 'login' %}
+        <label for="username">아이디</label><input id="username" name="username" autocomplete="username" maxlength="40" placeholder="관리자 아이디" required autofocus>
+        <label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="비밀번호" required>
+        {% else %}
+        <label for="current-password">현재 비밀번호</label><input id="current-password" name="current_password" type="password" autocomplete="current-password" maxlength="128" required autofocus>
+        <label for="new-password">새 비밀번호</label><input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="10자 이상 입력" required>
+        <label for="confirm-password">새 비밀번호 확인</label><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+        {% endif %}
+        {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+        <button type="submit" class="button auth-submit">{{ '비밀번호 저장 후 시작' if mode == 'password' else '로그인' }} <span aria-hidden="true">→</span></button>
+      </form>
+      {% if mode == 'password' %}<form class="auth-exit" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="quiet">로그아웃</button></form>{% else %}<p class="auth-help">등록된 학원 관리자만 이용할 수 있습니다.</p>{% endif %}
+    </section>
+    <p class="auth-footer">학생 관리 · 출결 · 원비 · 학생 일지</p>
+  </main>
+</body>
+</html>
